@@ -1,0 +1,55 @@
+#!/bin/bash
+# DeepSeek Switcher - Direct vs Thinking mode
+# Uses Ollama's native --hidethinking flag for clean output
+
+MODEL="deepseek-r1:32b"
+MODE="${1:-direct}"
+shift
+
+show_help() {
+    cat << 'EOF'
+DeepSeek Switcher
+
+Usage:
+  ds direct "question"  - Get answer only (thinking hidden)
+  ds think "question"   - Full reasoning visible
+  ds help              - Show this help
+
+Examples:
+  ds direct "What is the capital of France?"
+  ds think "What are the pros and cons of investing in Dubai vs Ottawa real estate?"
+
+Note: Both modes use deepseek-r1:32b. In 'direct' mode, Ollama's
+--hidethinking flag hides the reasoning process.
+EOF
+}
+
+case "$MODE" in
+    direct)
+        if [ -z "$1" ]; then
+            echo "Error: No question provided"
+            echo "Usage: ds direct \"your question\""
+            exit 1
+        fi
+        # Use --hidethinking to suppress reasoning output
+        ollama run --hidethinking "$MODEL" "$*"
+        ;;
+    think)
+        if [ -z "$1" ]; then
+            echo "Error: No question provided"
+            echo "Usage: ds think \"your question\""
+            exit 1
+        fi
+        # Full output with reasoning
+        ollama run "$MODEL" "$*"
+        ;;
+    help|--help|-h)
+        show_help
+        ;;
+    *)
+        echo "Unknown mode: $MODE"
+        echo "Use: ds direct \"question\" or ds think \"question\""
+        echo "Run 'ds help' for more info"
+        exit 1
+        ;;
+esac
